@@ -4,12 +4,12 @@ import io.fotoapparat.hardware.Device
 import io.fotoapparat.hardware.orientation.Orientation.Horizontal.Landscape
 import io.fotoapparat.hardware.orientation.Orientation.Vertical.Portrait
 import io.fotoapparat.hardware.orientation.Orientation.Vertical.ReversePortrait
-import io.fotoapparat.test.willReturn
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.mockito.Mock
 import org.mockito.Mockito.verify
+import org.mockito.Mockito.`when`
 import org.mockito.junit.MockitoJUnitRunner
 import java.util.concurrent.atomic.AtomicReference
 import kotlin.test.assertEquals
@@ -26,7 +26,7 @@ internal class OrientationSensorTest {
 
     @Before
     fun setUp() {
-        device.getScreenOrientation() willReturn Portrait
+        `when`(device.getScreenOrientation()).thenReturn(Portrait)
         testee = OrientationSensor(
                 rotationListener,
                 device
@@ -49,7 +49,7 @@ internal class OrientationSensorTest {
     @Test
     fun singleEvent() {
         // Given
-        device.getScreenOrientation() willReturn Landscape
+        `when`(device.getScreenOrientation()).thenReturn(Landscape)
 
         val atomicReference = AtomicReference<OrientationState>()
 

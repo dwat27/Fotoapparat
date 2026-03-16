@@ -1,43 +1,34 @@
 package io.fotoapparat.coroutines
 
-import kotlinx.coroutines.*
-import kotlinx.coroutines.channels.BroadcastChannel
-import kotlinx.coroutines.channels.ConflatedBroadcastChannel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
 
 /**
- * A [ConflatedBroadcastChannel] which exposes a [getValue] which will [await] for at least one value.
+ * A StateFlow wrapper that exposes a [getValue] suspend function which will [await] for at least one value.
+ * 
+ * Modern replacement for deprecated AwaitBroadcastChannel using StateFlow.
  */
-@ExperimentalCoroutinesApi
-internal class AwaitBroadcastChannel<T>(
-        private val channel: ConflatedBroadcastChannel<T> = ConflatedBroadcastChannel(),
-        private val deferred: CompletableDeferred<Boolean> = CompletableDeferred()
-) : BroadcastChannel<T> by channel, Deferred<Boolean> by deferred {
+internal class AwaitStateFlow<T> {
+    private val _stateFlow = MutableStateFlow<T?>(null)
+    val stateFlow: StateFlow<T?> = _stateFlow
 
     /**
-     * The most recently sent element to this channel.
+     * The current value, or null if not yet set.
      */
-    suspend fun getValue(): T {
-        deferred.await()
-        return channel.value
+    val value: T?
+        get() = _stateFlow.value
+
+    /**
+     * Updates the value.
+     */
+    fun setValue(value: T) {
+        _stateFlow.value = value
     }
 
-    override fun offer(element: T): Boolean {
-        deferred.complete(true)
-        return channel.offer(element)
-    }
-
-    override suspend fun send(element: T) {
-        deferred.complete(true)
-        channel.send(element)
-    }
-
-    override fun cancel(cause: CancellationException?) {
-        channel.cancel(cause)
-        deferred.cancel(cause)
-    }
-
-    override fun cancel(cause: Throwable?): Boolean {
-        deferred.cancel(cause?.message ?:"", cause)
-        return channel.close(cause)
-    }
+    /**
+     * Returns the value, waiting if necessary for a value to be set.
+     * This is a suspend function that completes when the value is available.
+     */
+    suspend fun getValue(): T = stateFlow.first { it != null }!!
 }

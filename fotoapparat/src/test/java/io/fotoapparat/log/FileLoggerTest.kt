@@ -8,12 +8,14 @@ import kotlin.test.assertEquals
 
 internal class FileLoggerTest {
 
-    internal val file = File("test")
+    internal val file = File.createTempFile("test_logger_", ".tmp")
     lateinit var testee: FileLogger
 
     @Before
     fun setUp() {
-        file.ensureFileDeleted()
+        if (file.exists()) {
+            file.delete()
+        }
 
         testee = FileLogger(file)
     }
@@ -45,13 +47,9 @@ internal class FileLoggerTest {
 
     @After
     fun tearDown() {
-        file.ensureFileDeleted()
+        if (file.exists()) {
+            file.delete()
+        }
     }
 
-}
-
-private fun File.ensureFileDeleted() {
-    if (exists() && !delete()) {
-        throw IllegalStateException("Test file still exists: " + this)
-    }
 }

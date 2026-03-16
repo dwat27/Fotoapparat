@@ -16,14 +16,16 @@ import kotlin.test.assertTrue
 @RunWith(MockitoJUnitRunner::class)
 internal class SaveToFileTransformerTest {
 
-    val file = File("test")
+    val file = File.createTempFile("test_photo_", ".tmp")
     @Mock
     lateinit var exifOrientationWriter: ExifOrientationWriter
     lateinit var testee: SaveToFileTransformer
 
     @Before
     fun setUp() {
-        file.ensureDeleted()
+        if (file.exists()) {
+            file.delete()
+        }
 
         testee = SaveToFileTransformer(
                 file,
@@ -57,13 +59,9 @@ internal class SaveToFileTransformerTest {
 
     @After
     fun tearDown() {
-        file.ensureDeleted()
+        if (file.exists()) {
+            file.delete()
+        }
     }
 
-}
-
-private fun File.ensureDeleted() {
-    if (exists() && !delete()) {
-        throw IllegalStateException("Can't delete test file")
-    }
 }

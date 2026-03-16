@@ -10,7 +10,7 @@ import io.fotoapparat.capability.Capabilities
 import io.fotoapparat.capability.provide.getCapabilities
 import io.fotoapparat.characteristic.Characteristics
 import io.fotoapparat.characteristic.toCameraId
-import io.fotoapparat.coroutines.AwaitBroadcastChannel
+import io.fotoapparat.coroutines.AwaitStateFlow
 import io.fotoapparat.exception.camera.CameraException
 import io.fotoapparat.hardware.metering.FocalRequest
 import io.fotoapparat.hardware.metering.convert.toFocusAreas
@@ -44,7 +44,7 @@ internal open class CameraDevice(
 ) {
 
     private val capabilities = CompletableDeferred<Capabilities>()
-    private val cameraParameters = AwaitBroadcastChannel<CameraParameters>()
+    private val cameraParameters = AwaitStateFlow<CameraParameters>()
     private lateinit var previewStream: PreviewStream
     private lateinit var surface: Surface
     private lateinit var camera: Camera
@@ -163,7 +163,7 @@ internal open class CameraDevice(
     open suspend fun updateParameters(cameraParameters: CameraParameters) {
         logger.recordMethod()
 
-        this.cameraParameters.send(cameraParameters)
+        this.cameraParameters.setValue(cameraParameters)
 
         logger.log("New camera parameters are: $cameraParameters")
 
